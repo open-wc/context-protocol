@@ -54,6 +54,8 @@ export function ProviderMixin<T extends Constructor<ProviderElement>>(
     }
 
     disconnectedCallback(): void {
+      super.disconnectedCallback?.();
+
       this.#dataStore = new ObservableMap();
       this.removeEventListener("context-request", this.#handleContextRequest);
     }
@@ -130,6 +132,8 @@ export function ConsumerMixin<T extends Constructor<ConsumerElement>>(
 
     // Unsubscribe from all callbacks when disconnecting
     disconnectedCallback() {
+      super.disconnectedCallback?.();
+
       for (const unsubscribe of this.#unsubscribes) {
         unsubscribe?.();
       }
