@@ -11,18 +11,20 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       id-token: write
     steps:
       - uses: actions/checkout@v4
-      - name: Use Node.js ${{ matrix.node-version }}
+      - name: Use Node.js 24
         uses: actions/setup-node@v4
         with:
-          node-version: 21.x
-          registry-url: "https://registry.npmjs.org"
+          node-version: 24.x
           cache: "npm"
       - run: npm ci
       - run: npm run build --if-present
-      - run: npm version ${TAG_NAME} --git-tag-version=false
+      - if: github.event_name == 'release'
+        run: npm version "${TAG_NAME}" --git-tag-version=false --allow-same-version
         env:
           TAG_NAME: ${{ github.event.release.tag_name }}
+      # Configure this workflow as a trusted publisher in the npm package settings.
       - run: npm publish --provenance --access public
