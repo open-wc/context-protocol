@@ -9,7 +9,9 @@
     "test:e2e": "web-test-runner",
     "test:types": "tsc --noEmit"
   },
-  "files": ["./dist/"],
+  "files": [
+    "./dist/"
+  ],
   "module": "./dist/index.js",
   "exports": {
     ".": {
@@ -35,6 +37,7 @@
     "chai": "^5.1.0",
     "lit": "^3.1.2",
     "mocha": "^10.4.0",
+    "playwright": "^1.66.0",
     "typescript": "^5.3.3"
   }
 }
