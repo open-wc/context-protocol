@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.0.4
+## 0.0.11
+
+### Fixes
+
+- Reverts commit 545112b9c4aa506f363083be418b432caa7585c5, which was an unreleased breaking change.
+
+## 0.0.10
 
 ### Fixes
 
