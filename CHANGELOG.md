@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0
+
+### Breaking Changes
+
+- Reverts commit d121faed6f8c096febf0772d64aad66916cfe1fa, which restores the TypeScript interface changes from commit 545112b9c4aa506f363083be418b432caa7585c5. This is a breaking change.
+
 ## 0.0.11
 
 ### Fixes
