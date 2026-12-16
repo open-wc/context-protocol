@@ -1,8 +1,7 @@
 import { ObservableMap } from "./observable-map.js";
 import {
   createContext,
-  Context,
-  ContextRequestEvent,
+  ContextEvent,
   UnknownContext,
 } from "./context-protocol.js";
 
@@ -28,7 +27,7 @@ export declare type Constructor<T> = new (...args: any[]) => T;
 
 type ProviderElement = CustomElement & {
   contexts?: Record<PropertyKey, () => unknown>;
-  updateContext?(name: PropertyKey, value: unknown): void;
+  updateContext?(name: string, value: unknown): void;
 };
 
 type ConsumerElement = CustomElement & {
@@ -60,14 +59,18 @@ export function ProviderMixin<T extends Constructor<ProviderElement>>(
       this.removeEventListener("context-request", this.#handleContextRequest);
     }
 
-    updateContext(name: PropertyKey, value: unknown) {
-      this.#dataStore.set(createContext(name), value);
+    updateContext(name: string, value: unknown) {
+      this.#dataStore.set(name, value);
     }
 
     // We listen for a bubbled context request event and provide the event with the context requested.
-    #handleContextRequest(event: ContextRequestEvent<UnknownContext>) {
+    #handleContextRequest(event: ContextEvent<UnknownContext>) {
+      const { name, initialValue } = event.context;
       const subscribe = event.subscribe;
-      const data = this.#dataStore.get(event.context);
+      if (initialValue) {
+        this.#dataStore.set(name, initialValue);
+      }
+      const data = this.#dataStore.get(name);
       if (data) {
         event.stopPropagation();
 
@@ -92,11 +95,11 @@ export function ConsumerMixin<T extends Constructor<ConsumerElement>>(
   return class extends Class {
     #unsubscribes: Array<() => void> = [];
 
-    getContext(contextName: PropertyKey) {
-      let result: unknown;
+    getContext(contextName: string) {
+      let result;
 
       this.dispatchEvent(
-        new ContextRequestEvent(createContext(contextName), (data) => {
+        new ContextEvent(createContext(contextName), (data) => {
           result = data;
         }),
       );
@@ -115,7 +118,7 @@ export function ConsumerMixin<T extends Constructor<ConsumerElement>>(
         // reaches a component that is able to provide that value to us.
         // The event has a callback for the the value.
         this.dispatchEvent(
-          new ContextRequestEvent(
+          new ContextEvent(
             context,
             (data, unsubscribe) => {
               callback(data);
