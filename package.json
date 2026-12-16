@@ -1,6 +1,6 @@
 {
   "name": "@open-wc/context-protocol",
-  "version": "0.0.11",
+  "version": "1.0.0",
   "description": "A Lit compatible implementation of the context-protocol community protocol",
   "type": "module",
   "scripts": {
